@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #111318;
+    --surface2:  #181c24;
+    --border:    #1e2330;
+    --border2:   #262d3d;
+    --text:      #cdd5e0;
+    --muted:     #5a6478;
+    --accent:    #4f8ef7;
+    --accent2:   #7c5cfc;
+    --green:     #3fb884;
+    --red:       #f05c5c;
+    --yellow:    #f0b429;
+    --orange:    #f07830;
+    --add:       #0d2a1a;
+    --add-border:#1a5c34;
+    --del:       #2a0d0d;
+    --del-border:#5c1a1a;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-ui:   'Syne', sans-serif;
+    --radius:    8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ─── Nav ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 24px; height: 52px;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 18px; color: #fff;
+    text-decoration: none; margin-right: 32px;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo svg { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 2px; flex: 1; }
+
+  .nav-link {
+    padding: 6px 14px; border-radius: 6px;
+    color: var(--muted); text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: none;
+    transition: color .15s, background .15s;
+  }
+  .nav-link:hover { color: var(--text); background: var(--surface2); }
+  .nav-link.active { color: var(--text); background: var(--surface2); }
+
+  .nav-user {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .avatar.sm { width: 22px; height: 22px; font-size: 9px; }
+  .avatar.md { width: 32px; height: 32px; font-size: 13px; }
+
+  /* ─── Layout ─── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .page { display: none; padding: 28px 0 60px; }
+  .page.active { display: block; }
+
+  /* ─── Page Headers ─── */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-title { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .page-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: var(--radius);
+    font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6ba3ff; transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #4fd4a0; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #f57878; }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { background: var(--surface2); border-color: var(--muted); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-body { padding: 20px; }
+
+  /* ─── Repo Grid ─── */
+  .repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .repo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+    position: relative; overflow: hidden;
+  }
+  .repo-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity .2s;
+  }
+  .repo-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,142,247,.1); }
+  .repo-card:hover::before { opacity: 1; }
+
+  .repo-name {
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  }
+  .repo-desc { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+  .repo-meta { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); }
+  .lang-dot {
+    width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+  }
+  .lang-JavaScript { background: #f7c948; }
+  .lang-Python { background: #3572a5; }
+  .lang-TypeScript { background: #3178c6; }
+  .lang-Go { background: #00add8; }
+  .lang-Rust { background: #ce412b; }
+
+  /* ─── PR List ─── */
+  .pr-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .pr-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .pr-item:hover { border-color: var(--border2); background: var(--surface2); }
+  .pr-item + .pr-item { margin-top: 4px; }
+
+  .pr-icon { margin-top: 2px; flex-shrink: 0; }
+  .pr-info { flex: 1; min-width: 0; }
+  .pr-title { font-weight: 600; color: #fff; font-size: 14px; margin-bottom: 4px; }
+  .pr-title:hover { color: var(--accent); }
+  .pr-meta { font-size: 12px; color: var(--muted); }
+
+  /* ─── Badges / Pills ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: .3px;
+  }
+  .badge-open { background: rgba(63,184,132,.15); color: var(--green); border: 1px solid rgba(63,184,132,.3); }
+  .badge-merged { background: rgba(124,92,252,.15); color: #a585ff; border: 1px solid rgba(124,92,252,.3); }
+  .badge-closed { background: rgba(240,92,92,.15); color: var(--red); border: 1px solid rgba(240,92,92,.3); }
+
+  /* ─── Tab Bar ─── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab {
+    padding: 10px 16px; font-size: 13px; font-weight: 500;
+    color: var(--muted); cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    font-family: var(--font-ui);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-count {
+    background: var(--surface2); color: var(--muted);
+    padding: 1px 7px; border-radius: 20px; font-size: 11px; margin-left: 5px;
+  }
+  .tab.active .tab-count { background: rgba(79,142,247,.2); color: var(--accent); }
+
+  /* ─── PR Detail ─── */
+  .pr-header {
+    padding: 24px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .pr-header-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -.5px; }
+  .pr-header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pr-body { display: grid; grid-template-columns: 1fr 260px; gap: 24px; align-items: start; }
+  .pr-main { min-width: 0; }
+  .pr-sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+  .sidebar-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .sidebar-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .8px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+
+  /* ─── Diff Viewer ─── */
+  .diff-file {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .diff-file-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--surface2);
+    border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px;
+  }
+  .diff-filename { color: #fff; font-weight: 500; flex: 1; }
+  .diff-stats { font-size: 11px; }
+  .diff-add-stat { color: var(--green); }
+  .diff-del-stat { color: var(--red); margin-left: 4px; }
+
+  .diff-content { overflow-x: auto; }
+  .diff-line {
+    display: flex; font-family: var(--font-mono); font-size: 12.5px;
+    line-height: 1.7; position: relative;
+  }
+  .diff-line:hover .add-comment-btn { opacity: 1; }
+  .diff-line.add { background: var(--add); }
+  .diff-line.del { background: var(--del); }
+  .diff-line.context { background: transparent; }
+  .diff-line-no {
+    min-width: 40px; padding: 0 8px; text-align: right;
+    color: var(--muted); user-select: none; border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .diff-sign {
+    min-width: 20px; text-align: center; flex-shrink: 0;
+    font-weight: 700;
+  }
+  .diff-line.add .diff-sign { color: var(--green); }
+  .diff-line.del .diff-sign { color: var(--red); }
+  .diff-code { padding: 0 12px; white-space: pre; flex: 1; overflow: hidden; color: var(--text); }
+
+  .add-comment-btn {
+    opacity: 0; position: absolute; right: 8px; top: 2px;
+    padding: 1px 6px; border-radius: 4px; font-size: 10px;
+    background: var(--accent); color: #fff; border: none; cursor: pointer;
+    font-family: var(--font-ui); transition: opacity .1s;
+  }
+
+  /* ─── Inline Comments ─── */
+  .inline-comment {
+    margin: 4px 8px; border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface2); overflow: hidden;
+  }
+  .inline-comment-header {
+    padding: 8px 12px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .inline-comment-author { color: #fff; font-weight: 600; }
+  .inline-comment-body { padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+
+  /* ─── PR Comments ─── */
+  .comment {
+    display: flex; gap: 12px;
+    padding: 16px 0; border-top: 1px solid var(--border);
+  }
+  .comment:first-child { border-top: none; }
+  .comment-body-wrap {
+    flex: 1; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .comment-header {
+    background: var(--surface2); padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .comment-author { font-weight: 600; color: #fff; }
+  .comment-date { color: var(--muted); }
+  .comment-body-text { padding: 12px 14px; font-size: 13px; line-height: 1.7; }
+
+  /* ─── Comment Form ─── */
+  .comment-form { margin-top: 16px; }
+  .comment-form textarea {
+    width: 100%; min-height: 90px; resize: vertical;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px;
+    color: var(--text); font-family: var(--font-ui); font-size: 13px;
+    outline: none; transition: border-color .15s;
+  }
+  .comment-form textarea:focus { border-color: var(--accent); }
+  .comment-form-actions { display: flex; justify-content: flex-end; margin-top: 8px; gap: 8px; }
+
+  /* ─── Forms ─── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .form-label span { color: var(--red); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px;
+    color: var(--text); font-family: var(--font-ui); font-size: 13px;
+    outline: none; transition: border-color .15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-select option { background: var(--surface); }
+  .form-textarea { min-height: 100px; resize: vertical; }
+
+  /* ─── Code Submit Form ─── */
+  .code-area {
+    width: 100%; min-height: 300px; resize: vertical;
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+    color: #e6edf3; font-family: var(--font-mono); font-size: 13px;
+    line-height: 1.7; outline: none; transition: border-color .15s;
+  }
+  .code-area:focus { border-color: var(--accent); }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); width: 100%; max-width: 620px;
+    max-height: 90vh; overflow-y: auto; padding: 24px;
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn {
+    from { transform: scale(.96) translateY(8px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 17px; font-weight: 700; color: #fff; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 18px; display: flex;
+    align-items: center; justify-content: center;
+    transition: color .15s, background .15s;
+  }
+  .modal-close:hover { color: var(--text); background: var(--surface2); }
+
+  /* ─── Empty State ─── */
+  .empty {
+    text-align: center; padding: 64px 24px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 42px; margin-bottom: 12px; opacity: .5; }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+
+  /* ─── Breadcrumb ─── */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted); margin-bottom: 16px;
+  }
+  .breadcrumb a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb span { color: var(--muted); }
+
+  /* ─── Status Actions ─── */
+  .action-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 20px; gap: 12px;
+  }
+  .action-bar-info { font-size: 13px; color: var(--muted); }
+  .action-bar-btns { display: flex; gap: 8px; }
+
+  /* ─── Toast ─── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 12px 18px;
+    font-size: 13px; color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    transform: translateY(100px); opacity: 0;
+    transition: transform .3s ease, opacity .3s ease;
+    z-index: 300; max-width: 320px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.toast-success { border-color: var(--green); }
+  #toast.toast-error { border-color: var(--red); }
+
+  /* ─── Review Banner ─── */
+  .review-banner {
+    border-radius: var(--radius); padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; font-size: 13px;
+  }
+  .review-banner.merged { background: rgba(124,92,252,.1); border: 1px solid rgba(124,92,252,.3); color: #b09eff; }
+  .review-banner.closed { background: rgba(240,92,92,.1); border: 1px solid rgba(240,92,92,.3); color: #f57878; }
+
+  /* ─── Stat Blocks ─── */
+  .stat-row { display: flex; gap: 16px; margin-bottom: 24px; }
+  .stat-block {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -1px; }
+  .stat-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 768px) {
+    .pr-body { grid-template-columns: 1fr; }
+    .repo-grid { grid-template-columns: 1fr; }
+    .stat-row { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <a class="nav-logo" onclick="navigate('home')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+    </svg>
+    GitForge
+  </a>
+  <div class="nav-links">
+    <button class="nav-link active" id="nav-home" onclick="navigate('home')">Home</button>
+    <button class="nav-link" id="nav-repos" onclick="navigate('repos')">Repositories</button>
+    <button class="nav-link" id="nav-pulls" onclick="navigate('pulls')">Pull Requests</button>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="nav-avatar">A</div>
+    <span id="nav-username">alice</span>
+  </div>
+</nav>
+
+<!-- ─── HOME PAGE ─── -->
+<div class="page active" id="page-home">
+<div class="container">
+  <div style="padding:28px 0 24px">
+    <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:6px">
+      Good morning, <span style="color:var(--accent)" id="home-username">alice</span> 👋
+    </div>
+    <div style="color:var(--muted);font-size:14px">Here's what's happening in your workspace.</div>
+  </div>
+
+  <div class="stat-row" id="home-stats"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:12px">Open Pull Requests</div>
+      <div id="home-prs"></div>
+    </div>
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:12px">Your Repositories</div>
+      <div id="home-repos"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── REPOS PAGE ─── -->
+<div class="page" id="page-repos">
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Repositories</div>
+      <div class="page-sub">Browse and manage your code repositories</div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewRepoModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Repository
+    </button>
+  </div>
+  <div class="repo-grid" id="repos-grid"></div>
+</div>
+</div>
+
+<!-- ─── PULLS PAGE (dashboard) ─── -->
+<div class="page" id="page-pulls">
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Pull Requests</div>
+      <div class="page-sub">All pull requests across your repositories</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="filterPRs('open',this)">Open <span class="tab-count" id="cnt-open">0</span></button>
+    <button class="tab" onclick="filterPRs('merged',this)">Merged <span class="tab-count" id="cnt-merged">0</span></button>
+    <button class="tab" onclick="filterPRs('closed',this)">Closed <span class="tab-count" id="cnt-closed">0</span></button>
+    <button class="tab" onclick="filterPRs('all',this)">All <span class="tab-count" id="cnt-all">0</span></button>
+  </div>
+  <div class="pr-list" id="pulls-list"></div>
+</div>
+</div>
+
+<!-- ─── REPO DETAIL PAGE ─── -->
+<div class="page" id="page-repo">
+<div class="container">
+  <div class="breadcrumb">
+    <a onclick="navigate('repos')">Repositories</a>
+    <span>›</span>
+    <span id="repo-detail-name">—</span>
+  </div>
+  <div class="page-header">
+    <div>
+      <div class="page-title" id="repo-detail-title"></div>
+      <div class="page-sub" id="repo-detail-desc"></div>
+    </div>
+    <button class="btn btn-primary" onclick="openNewPRModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Pull Request
+    </button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="filterRepoPRs('open',this)" id="repo-tab-open">Open <span class="tab-count" id="repo-cnt-open">0</span></button>
+    <button class="tab" onclick="filterRepoPRs('merged',this)">Merged <span class="tab-count" id="repo-cnt-merged">0</span></button>
+    <button class="tab" onclick="filterRepoPRs('closed',this)">Closed <span class="tab-count" id="repo-cnt-closed">0</span></button>
+  </div>
+  <div class="pr-list" id="repo-prs-list"></div>
+</div>
+</div>
+
+<!-- ─── PR DETAIL PAGE ─── -->
+<div class="page" id="page-pr">
+<div class="container">
+  <div class="breadcrumb" id="pr-breadcrumb"></div>
+
+  <div class="pr-header">
+    <div class="pr-header-title" id="pr-detail-title"></div>
+    <div class="pr-header-meta" id="pr-detail-meta"></div>
+  </div>
+
+  <div class="pr-body">
+    <div class="pr-main">
+      <!-- Banner for merged/closed -->
+      <div id="pr-status-banner"></div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" onclick="showPRTab('overview',this)">Overview</button>
+        <button class="tab" onclick="showPRTab('files',this)">Files Changed <span class="tab-count" id="pr-file-count">0</span></button>
+        <button class="tab" onclick="showPRTab('comments',this)">Comments <span class="tab-count" id="pr-comment-count">0</span></button>
+      </div>
+
+      <div id="pr-tab-overview">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body">
+            <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">DESCRIPTION</div>
+            <div id="pr-description" style="font-size:14px;line-height:1.7;color:var(--text)"></div>
+          </div>
+        </div>
+        <div id="pr-action-bar"></div>
+      </div>
+
+      <div id="pr-tab-files" style="display:none">
+        <div id="pr-files-list"></div>
+      </div>
+
+      <div id="pr-tab-comments" style="display:none">
+        <div id="pr-comments-list"></div>
+        <div id="pr-comment-form-wrap"></div>
+      </div>
+    </div>
+
+    <div class="pr-sidebar">
+      <div class="sidebar-box">
+        <div class="sidebar-label">Status</div>
+        <div id="sidebar-status"></div>
+      </div>
+      <div class="sidebar-box">
+        <div class="sidebar-label">Author</div>
+        <div id="sidebar-author" style="display:flex;align-items:center;gap:8px;font-size:13px"></div>
+      </div>
+      <div class="sidebar-box">
+        <div class="sidebar-label">Branches</div>
+        <div id="sidebar-branches" style="font-size:12px;font-family:var(--font-mono)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── MODALS ─── -->
+
+<!-- New Repo Modal -->
+<div class="modal-overlay" id="modal-repo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create New Repository</div>
+      <button class="modal-close" onclick="closeModal('modal-repo')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Repository Name <span>*</span></label>
+      <input class="form-input" id="new-repo-name" placeholder="my-awesome-project">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="new-repo-desc" placeholder="Short description...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Primary Language</label>
+      <select class="form-select" id="new-repo-lang">
+        <option>JavaScript</option><option>TypeScript</option>
+        <option>Python</option><option>Go</option><option>Rust</option>
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-repo')">Cancel</button>
+      <button class="btn btn-primary" onclick="createRepo()">Create Repository</button>
+    </div>
+  </div>
+</div>
+
+<!-- New PR Modal -->
+<div class="modal-overlay" id="modal-pr">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Open Pull Request</div>
+      <button class="modal-close" onclick="closeModal('modal-pr')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title <span>*</span></label>
+      <input class="form-input" id="new-pr-title" placeholder="feat: add new feature">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="new-pr-desc" placeholder="What changes does this PR introduce?"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Base Branch</label>
+        <input class="form-input" id="new-pr-base" value="main">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Head Branch</label>
+        <input class="form-input" id="new-pr-head" placeholder="feature/my-change">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Filename <span style="color:var(--muted)">(optional)</span></label>
+      <input class="form-input" id="new-pr-filename" placeholder="src/myfile.js">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Code Changes</label>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Prefix lines with + (added) or - (removed), or paste plain code</div>
+      <textarea class="code-area" id="new-pr-code" placeholder="+function hello() {
++  console.log('Hello, world!');
++}
+-function oldHello() {
+-  console.log('old hello');
+-}"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pr')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPR()">Open Pull Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Inline Comment Modal -->
+<div class="modal-overlay" id="modal-inline-comment">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">Add Review Comment</div>
+      <button class="modal-close" onclick="closeModal('modal-inline-comment')">×</button>
+    </div>
+    <div style="font-size:12px;font-family:var(--font-mono);color:var(--muted);background:var(--surface2);padding:8px 12px;border-radius:6px;margin-bottom:14px" id="inline-comment-context"></div>
+    <div class="form-group">
+      <textarea class="form-textarea" id="inline-comment-text" placeholder="Leave a comment..."></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-inline-comment')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitInlineComment()">Add Comment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = '/api';
+let state = {
+  repos: [],
+  prs: [],
+  allPRs: [],
+  currentRepoId: null,
+  currentPRId: null,
+  prComments: [],
+  currentUser: 'alice',
+  inlineCommentTarget: null,
+  repoPRFilter: 'open',
+  pullsFilter: 'open'
+};
+
+// ─── API helpers ───
+async function api(method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// ─── Toast ───
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show toast-${type}`;
+  setTimeout(() => el.className = '', 2800);
+}
+
+// ─── Navigation ───
+function navigate(page, repoId, prId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  document.getElementById(`page-${page}`).classList.add('active');
+  const navBtn = document.getElementById(`nav-${page}`);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (page === 'home') loadHome();
+  else if (page === 'repos') loadRepos();
+  else if (page === 'pulls') loadAllPRs();
+  else if (page === 'repo') loadRepoDetail(repoId);
+  else if (page === 'pr') loadPRDetail(prId);
+}
+
+// ─── Home ───
+async function loadHome() {
+  const [repos, allPRs, me] = await Promise.all([
+    api('GET', '/repos'),
+    api('GET', '/pulls'),
+    api('GET', '/me')
+  ]);
+  state.repos = repos;
+  state.allPRs = allPRs;
+  state.currentUser = me.user;
+
+  document.getElementById('home-username').textContent = me.user;
+  document.getElementById('nav-username').textContent = me.user;
+  document.getElementById('nav-avatar').textContent = me.user[0].toUpperCase();
+
+  const open = allPRs.filter(p => p.status === 'open').length;
+  const merged = allPRs.filter(p => p.status === 'merged').length;
+  const closed = allPRs.filter(p => p.status === 'closed').length;
+
+  document.getElementById('home-stats').innerHTML = `
+    <div class="stat-block"><div class="stat-val">${repos.length}</div><div class="stat-lbl">Repositories</div></div>
+    <div class="stat-block"><div class="stat-val">${open}</div><div class="stat-lbl">Open PRs</div></div>
+    <div class="stat-block"><div class="stat-val">${merged}</div><div class="stat-lbl">Merged PRs</div></div>
+    <div class="stat-block"><div class="stat-val">${closed}</div><div class="stat-lbl">Closed PRs</div></div>
+  `;
+
+  const openPRs = allPRs.filter(p => p.status === 'open').slice(0, 5);
+  document.getElementById('home-prs').innerHTML = openPRs.length
+    ? openPRs.map(pr => prItemHTML(pr)).join('')
+    : '<div style="color:var(--muted);font-size:13px;padding:12px 0">No open pull requests.</div>';
+
+  document.getElementById('home-repos').innerHTML = repos.slice(0, 5).map(r => `
+    <div style="padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;margin-bottom:6px;transition:border-color .15s"
+         onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'"
+         onclick="navigate('repo','${r.id}')">
+      <div style="font-weight:600;color:var(--accent);font-size:13px">${r.owner}/${r.name}</div>
+      <div style="color:var(--muted);font-size:12px;margin-top:2px">${r.description || 'No description'}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Repos ───
+async function loadRepos() {
+  const repos = await api('GET', '/repos');
+  state.repos = repos;
+  const grid = document.getElementById('repos-grid');
+  if (!repos.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">📁</div><div class="empty-title">No repositories yet</div></div>`;
+    return;
+  }
+  grid.innerHTML = repos.map(r => `
+    <div class="repo-card" onclick="navigate('repo','${r.id}')">
+      <div class="repo-name">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        ${r.owner}/${r.name}
+      </div>
+      <div class="repo-desc">${r.description || 'No description provided.'}</div>
+      <div class="repo-meta">
+        <span><span class="lang-dot lang-${r.language}"></span> ${r.language}</span>
+        <span>⭐ ${r.stars}</span>
+        <span>🍴 ${r.forks}</span>
+        <span>${timeAgo(r.createdAt)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── All PRs ───
+async function loadAllPRs() {
+  const prs = await api('GET', '/pulls');
+  state.allPRs = prs;
+  updatePRCounts(prs);
+  renderPRList(prs.filter(p => p.status === state.pullsFilter), 'pulls-list');
+}
+
+function updatePRCounts(prs) {
+  document.getElementById('cnt-open').textContent = prs.filter(p=>p.status==='open').length;
+  document.getElementById('cnt-merged').textContent = prs.filter(p=>p.status==='merged').length;
+  document.getElementById('cnt-closed').textContent = prs.filter(p=>p.status==='closed').length;
+  document.getElementById('cnt-all').textContent = prs.length;
+}
+
+function filterPRs(status, btn) {
+  state.pullsFilter = status;
+  document.querySelectorAll('#page-pulls .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const list = status === 'all' ? state.allPRs : state.allPRs.filter(p => p.status === status);
+  renderPRList(list, 'pulls-list');
+}
+
+// ─── Repo Detail ───
+async function loadRepoDetail(repoId) {
+  state.currentRepoId = repoId;
+  const [repo, prs] = await Promise.all([
+    api('GET', `/repos/${repoId}`),
+    api('GET', `/repos/${repoId}/pulls`)
+  ]);
+  document.getElementById('repo-detail-name').textContent = `${repo.owner}/${repo.name}`;
+  document.getElementById('repo-detail-title').textContent = `${repo.owner}/${repo.name}`;
+  document.getElementById('repo-detail-desc').textContent = repo.description || '';
+  document.getElementById('repo-cnt-open').textContent = prs.filter(p=>p.status==='open').length;
+  document.getElementById('repo-cnt-merged').textContent = prs.filter(p=>p.status==='merged').length;
+  document.getElementById('repo-cnt-closed').textContent = prs.filter(p=>p.status==='closed').length;
+
+  // reset tabs
+  document.querySelectorAll('#page-repo .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('repo-tab-open').classList.add('active');
+  state.repoPRFilter = 'open';
+
+  state.prs = prs;
+  renderPRList(prs.filter(p=>p.status==='open'), 'repo-prs-list');
+}
+
+function filterRepoPRs(status, btn) {
+  state.repoPRFilter = status;
+  document.querySelectorAll('#page-repo .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderPRList(state.prs.filter(p=>p.status===status), 'repo-prs-list');
+}
+
+function renderPRList(prs, containerId) {
+  const el = document.getElementById(containerId);
+  if (!prs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🔀</div><div class="empty-title">No pull requests here</div></div>`;
+    return;
+  }
+  el.innerHTML = prs.map(pr => prItemHTML(pr)).join('');
+}
+
+function prItemHTML(pr) {
+  const repo = state.repos.find(r=>r.id===pr.repoId);
+  const repoLabel = repo ? `${repo.owner}/${repo.name}` : '';
+  return `
+    <div class="pr-item" onclick="navigate('pr','${pr.repoId}','${pr.id}')">
+      <div class="pr-icon">${prIcon(pr.status)}</div>
+      <div class="pr-info">
+        <div class="pr-title">${pr.title}</div>
+        <div class="pr-meta">#${pr.number} ${repoLabel ? `in <b style="color:var(--text)">${repoLabel}</b> ·` : '·'} opened ${timeAgo(pr.createdAt)} by <b style="color:var(--text)">${pr.author}</b></div>
+      </div>
+      <div><span class="badge badge-${pr.status}">${pr.status}</span></div>
+    </div>
+  `;
+}
+
+function prIcon(status) {
+  if (status === 'open') return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3fb884" stroke-width="2.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`;
+  if (status === 'merged') return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a585ff" stroke-width="2.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 009 9"/></svg>`;
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f05c5c" stroke-width="2.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`;
+}
+
+// ─── PR Detail ───
+async function loadPRDetail(prId) {
+  state.currentPRId = prId;
+  const [pr, comments] = await Promise.all([
+    api('GET', `/pulls/${prId}`),
+    api('GET', `/pulls/${prId}/comments`)
+  ]);
+  state.prComments = comments;
+  const repo = state.repos.find(r=>r.id===pr.repoId) || {};
+
+  // Breadcrumb
+  document.getElementById('pr-breadcrumb').innerHTML = `
+    <a onclick="navigate('repos')">Repositories</a>
+    <span>›</span>
+    <a onclick="navigate('repo','${pr.repoId}')">${repo.owner||''}/${repo.name||''}</a>
+    <span>›</span>
+    <span>PR #${pr.number}</span>
+  `;
+
+  document.getElementById('pr-detail-title').textContent = pr.title;
+  document.getElementById('pr-detail-meta').innerHTML = `
+    <span class="badge badge-${pr.status}">${pr.status}</span>
+    <span style="color:var(--muted);font-size:13px">opened ${timeAgo(pr.createdAt)} by <b style="color:var(--text)">${pr.author}</b></span>
+  `;
+
+  document.getElementById('pr-description').textContent = pr.description || 'No description provided.';
+  document.getElementById('pr-file-count').textContent = pr.files.length;
+  document.getElementById('pr-comment-count').textContent = comments.length;
+
+  // Sidebar
+  document.getElementById('sidebar-status').innerHTML = `<span class="badge badge-${pr.status}">${pr.status}</span>`;
+  document.getElementById('sidebar-author').innerHTML = `
+    <div class="avatar sm">${pr.author[0].toUpperCase()}</div>
+    <span style="font-weight:600">${pr.author}</span>
+  `;
+  document.getElementById('sidebar-branches').innerHTML = `
+    <div style="color:var(--muted);margin-bottom:4px">base</div>
+    <div style="color:var(--green);margin-bottom:8px">← ${pr.baseBranch}</div>
+    <div style="color:var(--muted);margin-bottom:4px">head</div>
+    <div style="color:var(--accent)">→ ${pr.headBranch}</div>
+  `;
+
+  // Status banner
+  const banner = document.getElementById('pr-status-banner');
+  if (pr.status === 'merged') {
+    banner.innerHTML = `<div class="review-banner merged">✓ This pull request has been merged.</div>`;
+  } else if (pr.status === 'closed') {
+    banner.innerHTML = `<div class="review-banner closed">✗ This pull request was closed without merging.</div>`;
+  } else {
+    banner.innerHTML = '';
+  }
+
+  // Action bar
+  const actionBar = document.getElementById('pr-action-bar');
+  if (pr.status === 'open') {
+    actionBar.innerHTML = `
+      <div class="action-bar">
+        <div class="action-bar-info">Ready to review? Merge or close this pull request.</div>
+        <div class="action-bar-btns">
+          <button class="btn btn-danger btn-sm" onclick="changePRStatus('${pr.id}','closed')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Close PR
+          </button>
+          <button class="btn btn-success btn-sm" onclick="changePRStatus('${pr.id}','merged')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Merge Pull Request
+          </button>
+        </div>
+      </div>
+    `;
+  } else { actionBar.innerHTML = ''; }
+
+  // Files tab
+  renderDiff(pr, comments);
+
+  // Comments tab
+  renderComments(comments, pr);
+
+  // Reset to overview tab
+  showPRTab('overview', document.querySelector('#page-pr .tabs .tab'));
+}
+
+function renderDiff(pr, comments) {
+  const container = document.getElementById('pr-files-list');
+  if (!pr.files || !pr.files.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📄</div><div class="empty-title">No file changes recorded</div></div>`;
+    return;
+  }
+
+  container.innerHTML = pr.files.map(file => {
+    const fileComments = comments.filter(c => c.filename === file.filename && c.type === 'review_comment');
+    const lines = parsePatch(file.patch || '');
+    const statusColor = { added: 'var(--green)', modified: 'var(--yellow)', deleted: 'var(--red)' }[file.status] || 'var(--muted)';
+
+    return `
+      <div class="diff-file">
+        <div class="diff-file-header">
+          <span style="color:${statusColor};font-size:10px;text-transform:uppercase;font-weight:700">${file.status}</span>
+          <span class="diff-filename">${file.filename}</span>
+          <span class="diff-add-stat">+${file.additions}</span>
+          <span class="diff-del-stat">-${file.deletions}</span>
+        </div>
+        <div class="diff-content">
+          ${lines.map((line, i) => {
+            const lineComments = fileComments.filter(c => c.line === i + 1);
+            return `
+              <div class="diff-line ${line.type}" data-line="${i+1}" data-file="${file.filename}">
+                <span class="diff-line-no">${i+1}</span>
+                <span class="diff-sign">${line.sign}</span>
+                <span class="diff-code">${escapeHtml(line.content)}</span>
+                ${pr.status === 'open' ? `<button class="add-comment-btn" onclick="openInlineComment('${file.filename}',${i+1},'${escapeHtml(line.content)}')">+ comment</button>` : ''}
+              </div>
+              ${lineComments.map(c => `
+                <div class="inline-comment">
+                  <div class="inline-comment-header">
+                    <div class="avatar sm">${c.author[0].toUpperCase()}</div>
+                    <span class="inline-comment-author">${c.author}</span>
+                    <span>commented ${timeAgo(c.createdAt)}</span>
+                  </div>
+                  <div class="inline-comment-body">${escapeHtml(c.body)}</div>
+                </div>
+              `).join('')}
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function parsePatch(patch) {
+  return patch.split('\n').filter(l => l !== undefined).map(line => {
+    if (line.startsWith('+')) return { type: 'add', sign: '+', content: line.slice(1) };
+    if (line.startsWith('-')) return { type: 'del', sign: '-', content: line.slice(1) };
+    return { type: 'context', sign: ' ', content: line.startsWith(' ') ? line.slice(1) : line };
+  });
+}
+
+function renderComments(comments, pr) {
+  const list = document.getElementById('pr-comments-list');
+  const prComments = comments.filter(c => c.type === 'pr_comment');
+  if (!prComments.length) {
+    list.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px 0">No comments yet.</div>`;
+  } else {
+    list.innerHTML = prComments.map(c => `
+      <div class="comment">
+        <div class="avatar md">${c.author[0].toUpperCase()}</div>
+        <div class="comment-body-wrap">
+          <div class="comment-header">
+            <span class="comment-author">${c.author}</span>
+            <span class="comment-date">commented ${timeAgo(c.createdAt)}</span>
+          </div>
+          <div class="comment-body-text">${escapeHtml(c.body)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const formWrap = document.getElementById('pr-comment-form-wrap');
+  if (pr.status === 'open') {
+    formWrap.innerHTML = `
+      <div class="comment-form" style="display:flex;gap:12px;align-items:flex-start;margin-top:16px">
+        <div class="avatar md">${state.currentUser[0].toUpperCase()}</div>
+        <div style="flex:1">
+          <textarea class="comment-form textarea" id="new-pr-comment" placeholder="Leave a comment..." style="width:100%;min-height:90px;resize:vertical;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:var(--font-ui);font-size:13px;outline:none"></textarea>
+          <div class="comment-form-actions">
+            <button class="btn btn-primary btn-sm" onclick="submitPRComment()">Comment</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    formWrap.innerHTML = '';
+  }
+}
+
+// ─── PR Actions ───
+async function changePRStatus(prId, status) {
+  const pr = await api('PATCH', `/pulls/${prId}`, { status });
+  toast(status === 'merged' ? '✓ Pull request merged!' : '✗ Pull request closed.', status === 'merged' ? 'success' : 'error');
+  await loadPRDetail(prId);
+  // refresh counts
+  const allPRs = await api('GET', '/pulls');
+  state.allPRs = allPRs;
+}
+
+// ─── Submit PR ───
+async function submitPR() {
+  const title = document.getElementById('new-pr-title').value.trim();
+  const description = document.getElementById('new-pr-desc').value.trim();
+  const baseBranch = document.getElementById('new-pr-base').value.trim();
+  const headBranch = document.getElementById('new-pr-head').value.trim();
+  const filename = document.getElementById('new-pr-filename').value.trim();
+  const code = document.getElementById('new-pr-code').value.trim();
+
+  if (!title) return toast('Title is required', 'error');
+
+  const files = [];
+  if (code) {
+    const lines = code.split('\n');
+    const additions = lines.filter(l => l.startsWith('+')).length;
+    const deletions = lines.filter(l => l.startsWith('-')).length;
+    files.push({
+      filename: filename || 'changes.txt',
+      status: 'modified',
+      additions,
+      deletions,
+      patch: code
+    });
+  }
+
+  const pr = await api('POST', `/repos/${state.currentRepoId}/pulls`, {
+    title, description, baseBranch, headBranch, files
+  });
+  closeModal('modal-pr');
+  toast('✓ Pull request opened!', 'success');
+  clearNewPRForm();
+  state.prs = await api('GET', `/repos/${state.currentRepoId}/pulls`);
+  filterRepoPRs(state.repoPRFilter, document.querySelector('#page-repo .tab.active'));
+}
+
+function clearNewPRForm() {
+  ['new-pr-title','new-pr-desc','new-pr-head','new-pr-code','new-pr-filename'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('new-pr-base').value = 'main';
+}
+
+// ─── PR Comment ───
+async function submitPRComment() {
+  const body = document.getElementById('new-pr-comment').value.trim();
+  if (!body) return toast('Comment cannot be empty', 'error');
+  const comment = await api('POST', `/pulls/${state.currentPRId}/comments`, {
+    body, type: 'pr_comment'
+  });
+  state.prComments.push(comment);
+  document.getElementById('new-pr-comment').value = '';
+  toast('Comment posted', 'success');
+  const pr = await api('GET', `/pulls/${state.currentPRId}`);
+  document.getElementById('pr-comment-count').textContent = state.prComments.length;
+  renderComments(state.prComments, pr);
+}
+
+// ─── Inline Comment ───
+function openInlineComment(filename, line, content) {
+  state.inlineCommentTarget = { filename, line };
+  document.getElementById('inline-comment-context').textContent = `${filename} — line ${line}: ${content.slice(0,60)}`;
+  document.getElementById('inline-comment-text').value = '';
+  openModal('modal-inline-comment');
+}
+
+async function submitInlineComment() {
+  const body = document.getElementById('inline-comment-text').value.trim();
+  if (!body) return toast('Comment cannot be empty', 'error');
+  const { filename, line } = state.inlineCommentTarget;
+  const comment = await api('POST', `/pulls/${state.currentPRId}/comments`, {
+    body, filename, line, type: 'review_comment'
+  });
+  state.prComments.push(comment);
+  closeModal('modal-inline-comment');
+  toast('Review comment added', 'success');
+  const [pr, comments] = await Promise.all([
+    api('GET', `/pulls/${state.currentPRId}`),
+    api('GET', `/pulls/${state.currentPRId}/comments`)
+  ]);
+  state.prComments = comments;
+  document.getElementById('pr-comment-count').textContent = comments.length;
+  renderDiff(pr, comments);
+}
+
+// ─── Repo Create ───
+async function createRepo() {
+  const name = document.getElementById('new-repo-name').value.trim();
+  const description = document.getElementById('new-repo-desc').value.trim();
+  const language = document.getElementById('new-repo-lang').value;
+  if (!name) return toast('Repository name is required', 'error');
+  const repo = await api('POST', '/repos', { name, description, language });
+  state.repos.push(repo);
+  closeModal('modal-repo');
+  toast('✓ Repository created!', 'success');
+  document.getElementById('new-repo-name').value = '';
+  document.getElementById('new-repo-desc').value = '';
+  loadRepos();
+}
+
+// ─── Tabs ───
+function showPRTab(name, btn) {
+  ['overview','files','comments'].forEach(t => {
+    document.getElementById(`pr-tab-${t}`).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('#page-pr .tabs .tab').forEach(t => t.classList.remove('active'));
+  // find the tab button
+  document.querySelectorAll('#page-pr .tabs .tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name)) t.classList.add('active');
+  });
+}
+
+// ─── Modals ───
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openNewRepoModal() { openModal('modal-repo'); }
+function openNewPRModal() { openModal('modal-pr'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ─── Utilities ───
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  const h = Math.floor(m / 60);
+  const d = Math.floor(h / 24);
+  if (d > 30) return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if (d > 0) return `${d}d ago`;
+  if (h > 0) return `${h}h ago`;
+  if (m > 0) return `${m}m ago`;
+  return 'just now';
+}
+
+function escapeHtml(s = '') {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Init ───
+loadHome();
+</script>
+</body>
+</html>
